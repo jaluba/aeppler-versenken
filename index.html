@@ -15,7 +15,7 @@
 <style>
   /* Gestaltung angelehnt an Dieter Rams / Braun: ruhig, rasterbasiert, eine Akzentfarbe */
   :root {
-    --bg: #ecebe6; --panel: #f8f7f3; --ink: #1d1d1b; --grey: #8c8b85; --line: #d8d6cf;
+    --bg: #ecebe6; --panel: #f8f7f3; --ink: #1d1d1b; --grey: #6b6a64; --t-label: 12px; --t-body: 17px; --t-title: 28px; --line: #d8d6cf;
     --hole: #d6d4cc; --orange: #e4572e; --orange-d: #c8461f; --green: #3f8a5a;
   }
   * { box-sizing: border-box; }
@@ -29,15 +29,15 @@
   button { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
   header { padding: calc(env(safe-area-inset-top) + 14px) 20px 12px; border-bottom: 1px solid var(--line); }
   .hwrap { max-width: 520px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
-  .brand { flex: 1; font-size: 15px; font-weight: 600; letter-spacing: .01em; display: flex; align-items: center; gap: 9px; }
+  .brand { flex: 1; font-size: var(--t-body); font-weight: 600; letter-spacing: .01em; display: flex; align-items: center; gap: 9px; }
   .brand .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--orange); }
-  header .home { background: none; border: 0; color: var(--grey); font: inherit; font-size: 14px; padding: 4px 0; cursor: pointer; }
+  header .home { background: none; border: 0; color: var(--grey); font: inherit; font-size: var(--t-body); padding: 4px 0; cursor: pointer; }
   main { max-width: 520px; margin: 0 auto; padding: 26px 20px 0; }
-  h2 { font-size: 28px; font-weight: 500; letter-spacing: -.02em; margin: 0 0 10px; line-height: 1.15; }
-  h3 { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--grey); margin: 30px 0 10px; }
-  .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--grey); margin-bottom: 6px; }
+  h2 { font-size: var(--t-title); font-weight: 500; letter-spacing: -.02em; margin: 0 0 10px; line-height: 1.15; }
+  h3 { font-size: var(--t-label); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--grey); margin: 30px 0 10px; }
+  .eyebrow { font-size: var(--t-label); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--grey); margin-bottom: 6px; }
   p { line-height: 1.5; }
-  .muted { color: var(--grey); font-size: 15px; }
+  .muted { color: var(--grey); font-size: var(--t-body); }
 
   .btn {
     display: block; width: 100%; height: 54px; margin: 10px 0; padding: 0 14px;
@@ -49,14 +49,14 @@
   .btn.accent:active { background: var(--orange-d); opacity: 1; }
   .btn.sec { background: transparent; color: var(--ink); border: 1px solid #b9b7af; }
   .btn.wa { background: var(--green); }
-  .btn:disabled { opacity: .3; }
+  .btn:disabled { opacity: .45; }
   .btnrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .btnrow .btn { height: 46px; font-size: 15px; margin: 6px 0; }
-  .link { background: none; border: 0; color: var(--grey); font: inherit; font-size: 15px; text-decoration: underline; cursor: pointer; padding: 0; }
+  .btnrow .btn { height: 48px; font-size: var(--t-body); margin: 6px 0; }
+  .link { background: none; border: 0; color: var(--grey); font: inherit; font-size: 15px; text-decoration: underline; cursor: pointer; padding: 0; font-size: inherit; }
 
   .card { background: var(--panel); border-radius: 16px; padding: 18px; margin: 12px 0; }
   input[type=text] {
-    width: 100%; height: 54px; font: inherit; font-size: 18px; padding: 0 14px;
+    width: 100%; height: 54px; font: inherit; font-size: var(--t-body); padding: 0 14px;
     border-radius: 12px; border: 1px solid #b9b7af; background: var(--panel); color: var(--ink);
     -webkit-user-select: text; user-select: text; -webkit-appearance: none; appearance: none;
   }
@@ -64,10 +64,10 @@
 
   /* Spielfeld wie ein Lautsprechergitter */
   .board {
-    display: grid; grid-template-columns: 14px repeat(10, 1fr); gap: 5px;
-    background: var(--panel); padding: 12px 12px 12px 6px; border-radius: 18px;
+    display: grid; grid-template-columns: 16px repeat(10, 1fr); gap: 4px;
+    background: var(--panel); padding: 10px 10px 10px 4px; border-radius: 18px; margin: 0 -12px;
   }
-  .lbl { font-size: 10px; font-weight: 500; color: var(--grey); display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+  .lbl { font-size: var(--t-label); font-weight: 500; color: var(--grey); display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
   .cell {
     aspect-ratio: 1; border: 0; padding: 0; border-radius: 50%; background: var(--hole);
     box-shadow: inset 0 1.5px 2px rgba(0,0,0,.14);
@@ -87,7 +87,7 @@
   .readout { background: var(--panel); border-radius: 14px; padding: 12px 14px; }
   .readout b { display: block; font-size: 34px; font-weight: 300; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
   .readout b.on { color: var(--orange); }
-  .toast { min-height: 24px; text-align: center; font-weight: 500; margin: 14px 0 4px; font-size: 16px; }
+  .toast { min-height: 24px; text-align: center; font-weight: 500; margin: 14px 0 4px; font-size: var(--t-body); }
   .toast.miss { color: var(--grey); } .toast.bad, .toast.hit { color: var(--orange); }
   .shake { animation: shake .3s; }
   @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
@@ -95,7 +95,7 @@
   .fleet { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
   .frow {
     display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 11px 12px; border-radius: 12px;
-    border: 1px solid transparent; background: var(--panel); font: inherit; font-size: 14px; cursor: pointer; text-align: left; color: var(--ink);
+    border: 1px solid transparent; background: var(--panel); font: inherit; font-size: var(--t-body); cursor: pointer; text-align: left; color: var(--ink);
   }
   .frow .gl { display: flex; gap: 3px; } .frow .gl i { width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
   .frow.sel { border-color: var(--orange); }
@@ -104,17 +104,30 @@
   .frow .nm { font-weight: 500; }
 
   .big { font-size: 96px; font-weight: 200; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; margin: 6px 0; }
-  .rating { font-size: 18px; font-weight: 500; margin: 10px 0 0; }
-  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .rating { font-size: var(--t-body); font-weight: 500; margin: 10px 0 0; }
+  table { width: 100%; border-collapse: collapse; font-size: var(--t-body); }
   td { padding: 10px 0; border-top: 1px solid var(--line); }
   td.n { text-align: right; font-variant-numeric: tabular-nums; }
   .score { font-size: 34px; font-weight: 300; letter-spacing: -.02em; margin: 2px 0 6px; font-variant-numeric: tabular-nums; }
   .match { display: flex; align-items: center; gap: 12px; }
   .match .info { flex: 1; }
-  .match .info b { display: block; font-weight: 500; font-size: 17px; }
-  .match .btn { width: auto; height: 40px; margin: 0; padding: 0 16px; font-size: 15px; }
+  .match .info b { display: block; font-weight: 500; }
+  .match .btn { width: auto; height: 44px; margin: 0; padding: 0 16px; font-size: var(--t-body); }
   .x { background: none; border: 0; color: var(--grey); font-size: 22px; cursor: pointer; padding: 0 2px; }
   .banner { border-left: 3px solid var(--orange); border-radius: 4px 16px 16px 4px; }
+  .seg { grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; background: #dedcd5; border-radius: 12px; padding: 3px; margin: 6px 0; height: 48px; }
+  .seg button { border: 0; border-radius: 9px; background: transparent; font: inherit; font-size: var(--t-body); color: var(--grey); cursor: pointer; }
+  .seg button.on { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+  .btnrow { grid-template-columns: repeat(4, 1fr); }
+  /* Ingels: der Punkt im Kopf ist eine Betriebsleuchte – sie glimmt, wenn du dran bist */
+  .brand .dot { transition: box-shadow .3s; }
+  .brand .dot.live { animation: led 1.8s ease-in-out infinite; }
+  @keyframes led { 50% { box-shadow: 0 0 0 5px rgba(228,87,46,.22); } }
+  .enter { animation: enter .22s ease-out; }
+  @keyframes enter { from { opacity: 0; transform: translateY(6px); } }
+  .cell.clink svg { animation: clink .5s ease-in-out; }
+  @keyframes clink { 25% { transform: rotate(-12deg) scale(1.1); } 60% { transform: rotate(9deg); } }
+  @media (prefers-reduced-motion: reduce) { .enter, .cell.clink svg, .cell.pop svg, .brand .dot.live { animation: none; } }
   ol { padding-left: 20px; line-height: 1.6; margin: 0; }
   ol li { margin-bottom: 6px; }
 </style>
@@ -146,7 +159,7 @@
   </div>
 </header>
 <main id="app"></main>
-<footer id="ver" style="text-align:center;color:#8c8b85;font-size:11px;margin-top:28px;letter-spacing:.1em">VERSION 4</footer>
+<footer id="ver" style="text-align:center;color:#6b6a64;opacity:.6;font-size:12px;margin-top:28px;letter-spacing:.1em">VERSION 6</footer>
 
 <script>
 "use strict";
@@ -161,13 +174,24 @@ window.addEventListener("error", e => showError(e.message || "unbekannt"));
 window.addEventListener("unhandledrejection", e => showError(String(e.reason)));
 
 // ---------- Spielkonstanten ----------
-const FLEET = [
+// v1: alte Links mit 4 Reihen funktionieren weiter; neue Spiele nutzen v2 mit 6 Reihen
+const FLEET_V1 = [
   { len: 5, name: "Stammtisch" },
   { len: 4, name: "Kegelclub" },
   { len: 3, name: "Feierabend" },
   { len: 2, name: "Pärchen" },
 ];
-const TOTAL = FLEET.reduce((s, f) => s + f.len, 0);
+const FLEET_V2 = [
+  { len: 5, name: "Stammtisch" },
+  { len: 4, name: "Kegelclub" },
+  { len: 3, name: "Feierabend" },
+  { len: 3, name: "Skatrunde" },
+  { len: 2, name: "Pärchen" },
+  { len: 2, name: "Absacker" },
+];
+let FLEET, TOTAL;
+function useFleet(f) { FLEET = f; TOTAL = f.reduce((s, x) => s + x.len, 0); }
+useFleet(FLEET_V2);
 const COLS = "ABCDEFGHIJ";
 const KEY = "Ebbelwoi-Gerippte";
 
@@ -179,10 +203,11 @@ const SAY = {
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
 function rating(n) {
-  if (n <= 24) return "Äppler-Meister";
-  if (n <= 38) return "Stammgast in Sachsehause";
-  if (n <= 55) return "Gelegenheitsschoppe";
-  if (n <= 75) return "Hat schon e paar intus";
+  const miss = n - TOTAL; // Fehlwürfe – so bleibt die Wertung fair, egal wie viele Reihen
+  if (miss <= 10) return "Äppler-Meister";
+  if (miss <= 24) return "Stammgast in Sachsehause";
+  if (miss <= 41) return "Gelegenheitsschoppe";
+  if (miss <= 61) return "Hat schon e paar intus";
   return "Babbsack des Abends";
 }
 
@@ -254,7 +279,7 @@ function randomBoard() {
 }
 const boardStr = b => b.map(p => `${p.x}${p.y}${p.d}`).join("");
 function parseBoard(s) {
-  if (!/^\d{12}$/.test(s)) throw new Error("bad board");
+  if (!new RegExp(`^\\d{${FLEET.length * 3}}$`).test(s)) throw new Error("bad board");
   const b = FLEET.map((_, i) => ({ x: +s[i * 3], y: +s[i * 3 + 1], d: +s[i * 3 + 2] }));
   b.forEach((p, i) => { if (!fits(b, i, p)) throw new Error("bad board"); });
   return b;
@@ -295,8 +320,13 @@ function historyHtml(h, me, opp) {
 
 // ---------- Navigation ----------
 let cur = null;
-function show(html, homeBtn = true) {
-  app.innerHTML = html; $("#homeBtn").hidden = !homeBtn; window.scrollTo(0, 0);
+let lastScreen = "";
+function show(html, homeBtn = true, live = false) {
+  const key = (html.match(/class="eyebrow">([^<]*)/) || [])[1] || html.slice(0, 40);
+  const fresh = key !== lastScreen; lastScreen = key;
+  app.innerHTML = html; $("#homeBtn").hidden = !homeBtn;
+  $(".brand .dot").classList.toggle("live", live);
+  if (fresh) { window.scrollTo(0, 0); app.classList.remove("enter"); void app.offsetWidth; app.classList.add("enter"); }
 }
 $("#homeBtn").onclick = () => { history.replaceState(null, "", baseUrl()); renderHome(); };
 function toast(msg, cls) { const t = $("#toast"); if (!t) return; t.textContent = msg; t.className = "toast " + (cls || ""); }
@@ -339,12 +369,12 @@ function renderHome() {
     ms += `<div class="card match"><div class="info"><b>gegen ${esc(opp)}</b><span class="muted">${status}${st}</span></div>${act}<button class="x" data-del="${m.id}" aria-label="Entfernen">×</button></div>`;
   }
   show(`
-    <div class="eyebrow">${esc(myName())} · <button class="link" id="rename" style="font-size:11px">Name ändern</button></div>
+    <div class="eyebrow">${esc(myName())} · <button class="link" id="rename">Name ändern</button></div>
     <h2>Ei gude!<br>Wer findet die Äppler?</h2>
-    <p class="muted">Versteck vier Reihen Gerippte, schick den Link per WhatsApp und lass deinen Gegner suchen. Wer weniger Würfe braucht, gewinnt die Runde.</p>
+    <p class="muted">Versteck sechs Reihen Gerippte, schick den Link per WhatsApp und lass deinen Gegner suchen. Wer weniger Würfe braucht, gewinnt die Runde.</p>
     <button class="btn accent" id="new">Neues Spiel</button>
     <button class="btn sec" id="rules">Spielregeln</button>
-    ${ms ? "<h3>Deine Spiele</h3>" + ms : ""}`, false);
+    ${ms ? "<h3>Deine Spiele</h3>" + ms : ""}`, false, list.some(m => m.status !== "waiting"));
   $("#new").onclick = () => startPlace({ id: rid(), opp: null, h: [] });
   $("#rules").onclick = renderRules;
   $("#rename").onclick = () => renderName(renderHome);
@@ -357,11 +387,12 @@ function renderHome() {
 }
 
 function renderRules() {
+  useFleet(FLEET_V2);
   show(`
     <div class="eyebrow">Anleitung</div><h2>Spielregeln</h2>
     <div class="card">
     <ol>
-      <li>Du versteckst 4 Reihen Gerippte auf einem 10×10-Feld:
+      <li>Du versteckst ${FLEET.length} Reihen Gerippte auf einem 10×10-Feld:
         <br>${FLEET.map(f => `<b>${f.name}</b> (${f.len})`).join(", ")}.</li>
       <li>Die Reihen liegen waagrecht oder senkrecht und dürfen sich <b>nicht berühren</b> – auch nicht über Eck.</li>
       <li>Du schickst den Link an deinen Gegner. Der tippt so lange aufs Feld, bis alle ${TOTAL} Äppler gefunden sind.</li>
@@ -376,6 +407,7 @@ function renderRules() {
 
 // ---------- Verstecken ----------
 function startPlace(match) {
+  useFleet(FLEET_V2);
   cur = { mode: "place", board: FLEET.map(() => null), sel: 0, dir: 0, match };
   renderPlace();
 }
@@ -386,27 +418,30 @@ function renderPlace(msg, cls) {
   show(`
     <div class="eyebrow">Verstecken</div>
     <h2>Äppler aufstellen</h2>
-    <p class="muted" style="margin-top:0">${opp ? `Jetzt muss <b>${esc(opp)}</b> suchen. ` : ""}Reihe auswählen, dann aufs Feld tippen. Tipp auf eine Reihe im Feld hebt sie wieder auf.</p>
+    <p class="muted" style="margin-top:0">${opp ? `Jetzt sucht <b>${esc(opp)}</b>. ` : ""}Reihe wählen, aufs Feld tippen. Antippen hebt sie wieder auf.</p>
     <div class="fleet">${FLEET.map((f, i) => `<button class="frow ${cur.sel === i ? "sel" : ""} ${cur.board[i] ? "done" : ""}" data-i="${i}">${fleetIcons(f.len)}<span class="nm">${f.name}</span></button>`).join("")}</div>
     ${boardHtml((x, y) => { const i = occ[`${x},${y}`]; return i === undefined ? {} : { cls: i === cur.sel ? "ship sel" : "ship", html: GLASS }; })}
     <div class="toast ${cls || ""}" id="toast">${esc(msg || "")}</div>
     <div class="btnrow">
-      <button class="btn sec" id="rot">${cur.dir ? "Senkrecht" : "Waagrecht"}</button>
+      <div class="seg" role="group" aria-label="Ausrichtung"><button id="rotH" class="${cur.dir ? "" : "on"}" aria-pressed="${!cur.dir}">↔ Quer</button><button id="rotV" class="${cur.dir ? "on" : ""}" aria-pressed="${!!cur.dir}">↕ Hoch</button></div>
       <button class="btn sec" id="rand">Zufall</button>
       <button class="btn sec" id="clr">Leeren</button>
     </div>
-    <button class="btn accent" id="done" ${allPlaced ? "" : "disabled"}>Fertig – Link verschicken</button>`);
+    <button class="btn accent" id="done" ${allPlaced ? "" : "disabled"}>${allPlaced ? "Fertig – Link verschicken" : `Noch ${cur.board.filter(b => !b).length} ${cur.board.filter(b => !b).length === 1 ? "Reihe" : "Reihen"} aufstellen`}</button>`);
 
   app.querySelectorAll(".frow").forEach(b => b.onclick = () => { cur.sel = +b.dataset.i; renderPlace(); });
-  $("#rot").onclick = () => {
-    cur.dir ^= 1;
+  const setDir = d => {
+    if (cur.dir === d) return;
+    cur.dir = d;
     const i = cur.sel, p = i != null && cur.board[i];
     if (p) { // bereits platzierte Reihe direkt drehen
       const np = { ...p, d: cur.dir };
-      if (fits(cur.board, i, np)) cur.board[i] = np; else return renderPlace("Zum Drehe is do kaa Platz.", "bad");
+      if (fits(cur.board, i, np)) cur.board[i] = np; else { cur.dir = d ^ 1; return renderPlace("Zum Drehe is do kaa Platz.", "bad"); }
     }
     renderPlace();
   };
+  $("#rotH").onclick = () => setDir(0);
+  $("#rotV").onclick = () => setDir(1);
   $("#rand").onclick = () => { cur.board = randomBoard(); cur.sel = null; renderPlace("Zufällig verteilt – passt so?"); };
   $("#clr").onclick = () => { cur.board = FLEET.map(() => null); cur.sel = 0; renderPlace(); };
   $("#done").onclick = finishPlace;
@@ -427,7 +462,7 @@ function renderPlace(msg, cls) {
 
 function finishPlace() {
   const m = cur.match;
-  const payload = { v: 1, m: m.id, k: rid(), s: myName(), o: m.opp || null, h: m.h || [], b: boardStr(cur.board) };
+  const payload = { v: 2, m: m.id, k: rid(), s: myName(), o: m.opp || null, h: m.h || [], b: boardStr(cur.board) };
   const link = baseUrl() + "#g=" + enc(payload);
   const rec = { id: m.id, opp: m.opp || null, h: payload.h, status: "waiting", link, answered: m.answered || null };
   saveMatch(rec);
@@ -439,7 +474,7 @@ function shareText(link, m) {
   const last = (m.h || [])[(m.h || []).length - 1];
   let t = "Ei gude! ";
   if (last && same(last.v, myName())) t += `Dein Rätsel hab ich in ${last.n} Würfen geknackt. Jetzt bist du dran: `;
-  t += `${myName()} hat dir 4 Reihen Äppler versteckt 🍏 Wie viele Würfe brauchst du?\n${link}`;
+  t += `${myName()} hat dir ${FLEET.length} Reihen Äppler versteckt 🍏 Wie viele Würfe brauchst du?\n${link}`;
   return t;
 }
 function renderShare(link, m) {
@@ -466,7 +501,7 @@ function renderShare(link, m) {
 // ---------- Rätsel lösen ----------
 function openLink(code) {
   let p;
-  try { p = dec(code); cur = { board: parseBoard(p.b) }; }
+  try { p = dec(code); useFleet(p.v === 1 ? FLEET_V1 : FLEET_V2); cur = { board: parseBoard(p.b) }; }
   catch { return show(`<div class="card"><h2>Hoppla</h2><p>Der Link is kaputt – vielleicht nicht vollständig kopiert?</p></div><button class="btn" id="b">Zur Übersicht</button>`), $("#b").onclick = () => { history.replaceState(null, "", baseUrl()); renderHome(); }; }
   if (!myName()) return renderName(() => openLink(code));
 
@@ -504,10 +539,10 @@ function renderSolve(msg, cls, last) {
       if (!shots.includes(k)) return {};
       const i = occ[k], l = k === last ? " last pop" : "";
       if (i === undefined) return { cls: "miss" + (k === last ? " last" : "") };
-      return { cls: (isSunk(i) ? "sunk" : "hit") + l, html: GLASS };
+      return { cls: (isSunk(i) ? "sunk" : "hit") + l + (i === cur.clink ? " clink" : ""), html: GLASS };
     })}
     <div class="toast ${cls || ""}" id="toast">${esc(msg || "Tipp aufs Feld und such die Äppler!")}</div>
-    <div class="fleet">${FLEET.map((f, i) => `<div class="frow ${isSunk(i) ? "done" : ""}">${fleetIcons(f.len)}<span class="nm">${f.name}</span></div>`).join("")}</div>`);
+    <div class="fleet">${FLEET.map((f, i) => `<div class="frow ${isSunk(i) ? "done" : ""}">${fleetIcons(f.len)}<span class="nm">${f.name}</span></div>`).join("")}</div>`, true, true);
 
   onCells((x, y) => {
     const k = `${x},${y}`;
@@ -517,9 +552,10 @@ function renderSolve(msg, cls, last) {
     const i = cur.occ[k];
     let m, c;
     if (i === undefined) { m = pick(SAY.miss); c = "miss"; }
-    else if (isSunk(i)) { m = pick(SAY.sunk).replace("{n}", FLEET[i].name); c = "hit"; navigator.vibrate?.(60); }
+    else if (isSunk(i)) { m = pick(SAY.sunk).replace("{n}", FLEET[i].name); c = "hit"; navigator.vibrate?.(60); cur.clink = i; }
     else { m = pick(SAY.hit); c = "hit"; navigator.vibrate?.(25); }
     renderSolve(m, c, k);
+    cur.clink = null;
     if (cur.shots.filter(s => cur.occ[s] !== undefined).length === TOTAL) {
       app.querySelectorAll(".cell").forEach(b => b.disabled = true);
       setTimeout(renderResult, 1100);
