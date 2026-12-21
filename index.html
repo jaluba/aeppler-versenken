@@ -146,9 +146,19 @@
   </div>
 </header>
 <main id="app"></main>
+<footer id="ver" style="text-align:center;color:#8c8b85;font-size:11px;margin-top:28px;letter-spacing:.1em">VERSION 4</footer>
 
 <script>
 "use strict";
+// Fehler sichtbar machen, statt dass die Seite still hängen bleibt
+function showError(msg) {
+  const d = document.createElement("div");
+  d.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);background:#1d1d1b;color:#fff;padding:12px 14px;border-radius:12px;font:13px -apple-system,sans-serif;z-index:99";
+  d.textContent = "Fehler: " + msg + " (bitte Screenshot an Jan schicken)";
+  document.body.appendChild(d);
+}
+window.addEventListener("error", e => showError(e.message || "unbekannt"));
+window.addEventListener("unhandledrejection", e => showError(String(e.reason)));
 
 // ---------- Spielkonstanten ----------
 const FLEET = [
@@ -298,10 +308,20 @@ function renderName(next) {
     <div class="eyebrow">Willkommen</div>
     <h2>Ei gude wie?</h2>
     <p class="muted">Wie heißt du? Der Name wird deinem Gegner angezeigt.</p>
-    <input type="text" id="nm" maxlength="20" placeholder="Dein Name" value="${esc(myName())}" autocomplete="nickname">
-    <button class="btn accent" id="ok">Weiter</button>`, false);
-  const go = () => { const v = $("#nm").value.trim(); if (!v) return $("#nm").focus(); store.set("av_name", v); next(); };
-  $("#ok").onclick = go; $("#nm").onkeydown = e => e.key === "Enter" && go();
+    <form id="nf" autocomplete="off">
+      <input type="text" id="nm" name="spielername" maxlength="20" placeholder="Dein Name" value="${esc(myName())}"
+        autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go">
+      <button type="submit" class="btn accent" id="ok">Weiter</button>
+    </form>
+    <div class="toast bad" id="toast"></div>`, false);
+  $("#nf").addEventListener("submit", e => {
+    e.preventDefault();
+    const v = $("#nm").value.trim();
+    if (!v) { toast("Bitte gib erst deinen Namen ein.", "bad"); return $("#nm").focus(); }
+    store.set("av_name", v);
+    $("#nm").blur();
+    next();
+  });
 }
 
 // ---------- Startseite ----------
