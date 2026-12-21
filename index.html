@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Äppler versenken</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Äppler">
+<meta name="theme-color" content="#ecebe6">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<style>
+  /* Gestaltung angelehnt an Dieter Rams / Braun: ruhig, rasterbasiert, eine Akzentfarbe */
+  :root {
+    --bg: #ecebe6; --panel: #f8f7f3; --ink: #1d1d1b; --grey: #8c8b85; --line: #d8d6cf;
+    --hole: #d6d4cc; --orange: #e4572e; --orange-d: #c8461f; --green: #3f8a5a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    padding-bottom: calc(env(safe-area-inset-bottom) + 24px);
+  }
+  button { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+  header { padding: calc(env(safe-area-inset-top) + 14px) 20px 12px; border-bottom: 1px solid var(--line); }
+  .hwrap { max-width: 520px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
+  .brand { flex: 1; font-size: 15px; font-weight: 600; letter-spacing: .01em; display: flex; align-items: center; gap: 9px; }
+  .brand .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--orange); }
+  header .home { background: none; border: 0; color: var(--grey); font: inherit; font-size: 14px; padding: 4px 0; cursor: pointer; }
+  main { max-width: 520px; margin: 0 auto; padding: 26px 20px 0; }
+  h2 { font-size: 28px; font-weight: 500; letter-spacing: -.02em; margin: 0 0 10px; line-height: 1.15; }
+  h3 { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--grey); margin: 30px 0 10px; }
+  .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--grey); margin-bottom: 6px; }
+  p { line-height: 1.5; }
+  .muted { color: var(--grey); font-size: 15px; }
+
+  .btn {
+    display: block; width: 100%; height: 54px; margin: 10px 0; padding: 0 14px;
+    border: 0; border-radius: 12px; background: var(--ink); color: #fff;
+    font: inherit; font-size: 17px; font-weight: 500; cursor: pointer;
+  }
+  .btn:active { opacity: .82; }
+  .btn.accent { background: var(--orange); }
+  .btn.accent:active { background: var(--orange-d); opacity: 1; }
+  .btn.sec { background: transparent; color: var(--ink); border: 1px solid #b9b7af; }
+  .btn.wa { background: var(--green); }
+  .btn:disabled { opacity: .3; }
+  .btnrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .btnrow .btn { height: 46px; font-size: 15px; margin: 6px 0; }
+  .link { background: none; border: 0; color: var(--grey); font: inherit; font-size: 15px; text-decoration: underline; cursor: pointer; padding: 0; }
+
+  .card { background: var(--panel); border-radius: 16px; padding: 18px; margin: 12px 0; }
+  input[type=text] {
+    width: 100%; height: 54px; font: inherit; font-size: 18px; padding: 0 14px;
+    border-radius: 12px; border: 1px solid #b9b7af; background: var(--panel); color: var(--ink);
+    -webkit-user-select: text; user-select: text; -webkit-appearance: none; appearance: none;
+  }
+  input[type=text]:focus { outline: none; border-color: var(--orange); }
+
+  /* Spielfeld wie ein Lautsprechergitter */
+  .board {
+    display: grid; grid-template-columns: 14px repeat(10, 1fr); gap: 5px;
+    background: var(--panel); padding: 12px 12px 12px 6px; border-radius: 18px;
+  }
+  .lbl { font-size: 10px; font-weight: 500; color: var(--grey); display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+  .cell {
+    aspect-ratio: 1; border: 0; padding: 0; border-radius: 50%; background: var(--hole);
+    box-shadow: inset 0 1.5px 2px rgba(0,0,0,.14);
+    display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative;
+  }
+  .cell svg { width: 100%; height: 100%; pointer-events: none; }
+  .cell.ship, .cell.hit { background: #fff; box-shadow: 0 0 0 1px var(--line); }
+  .cell.sel { background: #fff; box-shadow: 0 0 0 2px var(--orange); }
+  .cell.sunk { background: var(--ink); box-shadow: none; }
+  .cell.miss { background: transparent; box-shadow: 0 0 0 1px var(--line); }
+  .cell.miss::after { content: ""; width: 22%; height: 22%; border-radius: 50%; background: var(--grey); }
+  .cell.last { box-shadow: 0 0 0 2px var(--orange); }
+  .cell.pop svg { animation: pop .3s ease-out; }
+  @keyframes pop { 0% { transform: scale(.3); } 70% { transform: scale(1.1); } 100% { transform: scale(1); } }
+
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 12px; }
+  .readout { background: var(--panel); border-radius: 14px; padding: 12px 14px; }
+  .readout b { display: block; font-size: 34px; font-weight: 300; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  .readout b.on { color: var(--orange); }
+  .toast { min-height: 24px; text-align: center; font-weight: 500; margin: 14px 0 4px; font-size: 16px; }
+  .toast.miss { color: var(--grey); } .toast.bad, .toast.hit { color: var(--orange); }
+  .shake { animation: shake .3s; }
+  @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+  .fleet { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+  .frow {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 11px 12px; border-radius: 12px;
+    border: 1px solid transparent; background: var(--panel); font: inherit; font-size: 14px; cursor: pointer; text-align: left; color: var(--ink);
+  }
+  .frow .gl { display: flex; gap: 3px; } .frow .gl i { width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
+  .frow.sel { border-color: var(--orange); }
+  .frow.sel .gl i { background: var(--orange); }
+  .frow.done { color: var(--grey); } .frow.done .gl i { background: var(--line); }
+  .frow .nm { font-weight: 500; }
+
+  .big { font-size: 96px; font-weight: 200; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; margin: 6px 0; }
+  .rating { font-size: 18px; font-weight: 500; margin: 10px 0 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  td { padding: 10px 0; border-top: 1px solid var(--line); }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .score { font-size: 34px; font-weight: 300; letter-spacing: -.02em; margin: 2px 0 6px; font-variant-numeric: tabular-nums; }
+  .match { display: flex; align-items: center; gap: 12px; }
+  .match .info { flex: 1; }
+  .match .info b { display: block; font-weight: 500; font-size: 17px; }
+  .match .btn { width: auto; height: 40px; margin: 0; padding: 0 16px; font-size: 15px; }
+  .x { background: none; border: 0; color: var(--grey); font-size: 22px; cursor: pointer; padding: 0 2px; }
+  .banner { border-left: 3px solid var(--orange); border-radius: 4px 16px 16px 4px; }
+  ol { padding-left: 20px; line-height: 1.6; margin: 0; }
+  ol li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<!-- Gerippter-Glas-Symbol, wird überall per <use> eingebunden -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <clipPath id="gclip"><path d="M9.5 4 L30.5 4 L27.8 36 L12.2 36 Z"/></clipPath>
+    <linearGradient id="gapfel" x1="0" x2="1">
+      <stop offset="0" stop-color="#f7dc86"/><stop offset=".55" stop-color="#e8b63c"/><stop offset="1" stop-color="#c68f1c"/>
+    </linearGradient>
+    <symbol id="glass" viewBox="0 0 40 40">
+      <g clip-path="url(#gclip)">
+        <rect width="40" height="40" fill="#eef4f8"/>
+        <rect y="10" width="40" height="30" fill="url(#gapfel)"/>
+        <g id="ridges" stroke="#fff" stroke-opacity=".6" stroke-width="1.1"></g>
+      </g>
+      <ellipse cx="20" cy="10" rx="10" ry="1.5" fill="#fbe9b0"/>
+      <path d="M9.5 4 L30.5 4 L27.8 36 L12.2 36 Z" fill="none" stroke="#4a4a46" stroke-width="1.4" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header>
+  <div class="hwrap">
+    <div class="brand"><span class="dot"></span>Äppler versenken</div>
+    <button class="home" id="homeBtn" hidden>Übersicht</button>
+  </div>
+</header>
+<main id="app"></main>
+
+<script>
+"use strict";
+
+// ---------- Spielkonstanten ----------
+const FLEET = [
+  { len: 5, name: "Stammtisch" },
+  { len: 4, name: "Kegelclub" },
+  { len: 3, name: "Feierabend" },
+  { len: 2, name: "Pärchen" },
+];
+const TOTAL = FLEET.reduce((s, f) => s + f.len, 0);
+const COLS = "ABCDEFGHIJ";
+const KEY = "Ebbelwoi-Gerippte";
+
+const SAY = {
+  hit: ["Treffer! Des is e Geripptes!", "Volltreffer!", "Uff, des hat gesesse!", "Gut gezielt, mei Gutster!", "Do steht aaner!"],
+  miss: ["Daneben, Babbsack!", "Nix. Alles trocke.", "Leer wie e Bembel um Mitternacht.", "Do is nix, Schorsch.", "Babbel net, wirf!", "Ei, des war nix."],
+  sunk: ["Prost! Der {n} is versenkt!", "Ex und hopp – {n} erledigt!", "Zum Wohl! {n} is weg!"],
+};
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+function rating(n) {
+  if (n <= 24) return "Äppler-Meister";
+  if (n <= 38) return "Stammgast in Sachsehause";
+  if (n <= 55) return "Gelegenheitsschoppe";
+  if (n <= 75) return "Hat schon e paar intus";
+  return "Babbsack des Abends";
+}
+
+// ---------- Hilfsfunktionen ----------
+const $ = s => document.querySelector(s);
+const app = $("#app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const rid = () => Math.random().toString(36).slice(2, 10);
+const rnd = n => Math.floor(Math.random() * n);
+const same = (a, b) => (a || "").trim().toLowerCase() === (b || "").trim().toLowerCase();
+const GLASS = '<svg viewBox="0 0 40 40"><use href="#glass"/></svg>';
+
+const mem = {}; // Ersatz, falls der Browser keinen Speicher erlaubt
+const store = {
+  get(k, d) {
+    try { const v = JSON.parse(localStorage.getItem(k)); if (v != null) return v; } catch {}
+    return k in mem ? mem[k] : d;
+  },
+  set(k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+const myName = () => store.get("av_name", "");
+const matches = () => store.get("av_matches", {});
+function saveMatch(m) { const all = matches(); all[m.id] = { ...all[m.id], ...m, updated: Date.now() }; store.set("av_matches", all); }
+
+// Rauten der Gerippten zeichnen
+(function drawRidges() {
+  let d = "";
+  for (let x = -30; x <= 45; x += 5) d += `M${x} 0 L${x + 14} 40 M${x + 14} 0 L${x} 40 `;
+  const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  p.setAttribute("d", d);
+  $("#ridges").appendChild(p);
+})();
+
+// ---------- Link-Kodierung (leicht verschleiert, damit man nicht spickt) ----------
+function enc(obj) {
+  const b = new TextEncoder().encode(JSON.stringify(obj)), k = new TextEncoder().encode(KEY);
+  let s = ""; b.forEach((x, i) => s += String.fromCharCode(x ^ k[i % k.length]));
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function dec(str) {
+  str = str.replace(/-/g, "+").replace(/_/g, "/"); while (str.length % 4) str += "=";
+  const s = atob(str), k = new TextEncoder().encode(KEY), b = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i) ^ k[i % k.length];
+  return JSON.parse(new TextDecoder().decode(b));
+}
+const baseUrl = () => location.href.split("#")[0];
+
+// ---------- Spielfeld-Logik ----------
+function cellsOf(p, len) { const r = []; for (let i = 0; i < len; i++) r.push(p.d ? [p.x, p.y + i] : [p.x + i, p.y]); return r; }
+function fits(board, idx, p) {
+  const cs = cellsOf(p, FLEET[idx].len);
+  if (cs.some(([x, y]) => x > 9 || y > 9)) return false;
+  for (let j = 0; j < FLEET.length; j++) {
+    if (j === idx || !board[j]) continue;
+    for (const [a, b] of cellsOf(board[j], FLEET[j].len))
+      for (const [x, y] of cs) if (Math.abs(a - x) <= 1 && Math.abs(b - y) <= 1) return false; // Äppler dürfen sich nicht berühren
+  }
+  return true;
+}
+function randomBoard() {
+  for (;;) {
+    const b = FLEET.map(() => null);
+    for (let i = 0; i < FLEET.length; i++) {
+      for (let t = 0; t < 300 && !b[i]; t++) { const p = { x: rnd(10), y: rnd(10), d: rnd(2) }; if (fits(b, i, p)) b[i] = p; }
+      if (!b[i]) break;
+    }
+    if (b.every(Boolean)) return b;
+  }
+}
+const boardStr = b => b.map(p => `${p.x}${p.y}${p.d}`).join("");
+function parseBoard(s) {
+  if (!/^\d{12}$/.test(s)) throw new Error("bad board");
+  const b = FLEET.map((_, i) => ({ x: +s[i * 3], y: +s[i * 3 + 1], d: +s[i * 3 + 2] }));
+  b.forEach((p, i) => { if (!fits(b, i, p)) throw new Error("bad board"); });
+  return b;
+}
+function occupancy(board) { const m = {}; board.forEach((p, i) => p && cellsOf(p, FLEET[i].len).forEach(([x, y]) => m[`${x},${y}`] = i)); return m; }
+
+function boardHtml(cellFn) {
+  let h = '<div class="board" id="board"><div></div>';
+  for (let x = 0; x < 10; x++) h += `<div class="lbl">${COLS[x]}</div>`;
+  for (let y = 0; y < 10; y++) {
+    h += `<div class="lbl">${y + 1}</div>`;
+    for (let x = 0; x < 10; x++) { const c = cellFn(x, y); h += `<button class="cell ${c.cls || ""}" data-x="${x}" data-y="${y}" aria-label="${COLS[x]}${y + 1}">${c.html || ""}</button>`; }
+  }
+  return h + "</div>";
+}
+function onCells(fn) { $("#board").addEventListener("click", e => { const c = e.target.closest(".cell"); if (c) fn(+c.dataset.x, +c.dataset.y); }); }
+function fleetIcons(len) { return '<span class="gl">' + "<i></i>".repeat(len) + "</span>"; }
+
+// ---------- Spielstand / Punkte ----------
+function scoreOf(h) {
+  const pts = {};
+  h.forEach(e => pts[e.v] = pts[e.v] || 0);
+  for (let i = 0; i + 1 < h.length; i += 2) { // je zwei Rätsel = eine Runde, weniger Würfe gewinnt
+    const a = h[i], b = h[i + 1];
+    if (a.n < b.n) pts[a.v]++; else if (b.n < a.n) pts[b.v]++;
+  }
+  return pts;
+}
+function historyHtml(h, me, opp) {
+  if (!h.length) return "";
+  const pts = scoreOf(h);
+  const mine = Object.keys(pts).find(k => same(k, me)), theirs = Object.keys(pts).find(k => same(k, opp));
+  let s = `<h3>Spielstand</h3><div class="card"><div class="score">${esc(me)} ${pts[mine] || 0} : ${pts[theirs] || 0} ${esc(opp)}</div>`;
+  s += `<p class="muted" style="margin:0 0 12px">Je zwei Rätsel sind eine Runde. Wer weniger Würfe braucht, kriegt den Punkt.</p><table>`;
+  h.forEach((e, i) => s += `<tr><td>${i + 1}. ${esc(e.v)} löst ${esc(e.s)}s Rätsel</td><td class="n">${e.n} Würfe</td></tr>`);
+  return s + "</table></div>";
+}
+
+// ---------- Navigation ----------
+let cur = null;
+function show(html, homeBtn = true) {
+  app.innerHTML = html; $("#homeBtn").hidden = !homeBtn; window.scrollTo(0, 0);
+}
+$("#homeBtn").onclick = () => { history.replaceState(null, "", baseUrl()); renderHome(); };
+function toast(msg, cls) { const t = $("#toast"); if (!t) return; t.textContent = msg; t.className = "toast " + (cls || ""); }
+function shake() { const b = $("#board"); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); }
+
+// ---------- Name ----------
+function renderName(next) {
+  show(`
+    <div class="eyebrow">Willkommen</div>
+    <h2>Ei gude wie?</h2>
+    <p class="muted">Wie heißt du? Der Name wird deinem Gegner angezeigt.</p>
+    <input type="text" id="nm" maxlength="20" placeholder="Dein Name" value="${esc(myName())}" autocomplete="nickname">
+    <button class="btn accent" id="ok">Weiter</button>`, false);
+  const go = () => { const v = $("#nm").value.trim(); if (!v) return $("#nm").focus(); store.set("av_name", v); next(); };
+  $("#ok").onclick = go; $("#nm").onkeydown = e => e.key === "Enter" && go();
+}
+
+// ---------- Startseite ----------
+function renderHome() {
+  if (!myName()) return renderName(renderHome);
+  const list = Object.values(matches()).sort((a, b) => b.updated - a.updated);
+  let ms = "";
+  for (const m of list) {
+    const opp = m.opp || "noch offen";
+    const pts = scoreOf(m.h || []);
+    const st = (m.h || []).length ? ` · ${pts[Object.keys(pts).find(k => same(k, myName()))] || 0}:${pts[Object.keys(pts).find(k => same(k, m.opp))] || 0}` : "";
+    const lastE = (m.h || [])[(m.h || []).length - 1];
+    const status = m.status === "waiting" ? `Wartet auf ${esc(opp)}` : (lastE && same(lastE.v, myName()) ? "Revanche verstecken!" : "Du bist dran!");
+    const act = m.status === "waiting" ? `<button class="btn sec" data-share="${m.id}">Teilen</button>` : `<button class="btn accent" data-open="${m.id}">Spielen</button>`;
+    ms += `<div class="card match"><div class="info"><b>gegen ${esc(opp)}</b><span class="muted">${status}${st}</span></div>${act}<button class="x" data-del="${m.id}" aria-label="Entfernen">×</button></div>`;
+  }
+  show(`
+    <div class="eyebrow">${esc(myName())} · <button class="link" id="rename" style="font-size:11px">Name ändern</button></div>
+    <h2>Ei gude!<br>Wer findet die Äppler?</h2>
+    <p class="muted">Versteck vier Reihen Gerippte, schick den Link per WhatsApp und lass deinen Gegner suchen. Wer weniger Würfe braucht, gewinnt die Runde.</p>
+    <button class="btn accent" id="new">Neues Spiel</button>
+    <button class="btn sec" id="rules">Spielregeln</button>
+    ${ms ? "<h3>Deine Spiele</h3>" + ms : ""}`, false);
+  $("#new").onclick = () => startPlace({ id: rid(), opp: null, h: [] });
+  $("#rules").onclick = renderRules;
+  $("#rename").onclick = () => renderName(renderHome);
+  app.querySelectorAll("[data-share]").forEach(b => b.onclick = () => { const m = matches()[b.dataset.share]; renderShare(m.link, m); });
+  app.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { location.href = matches()[b.dataset.open].link; });
+  app.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+    if (!confirm("Spiel aus der Liste entfernen?")) return;
+    const all = matches(); delete all[b.dataset.del]; store.set("av_matches", all); renderHome();
+  });
+}
+
+function renderRules() {
+  show(`
+    <div class="eyebrow">Anleitung</div><h2>Spielregeln</h2>
+    <div class="card">
+    <ol>
+      <li>Du versteckst 4 Reihen Gerippte auf einem 10×10-Feld:
+        <br>${FLEET.map(f => `<b>${f.name}</b> (${f.len})`).join(", ")}.</li>
+      <li>Die Reihen liegen waagrecht oder senkrecht und dürfen sich <b>nicht berühren</b> – auch nicht über Eck.</li>
+      <li>Du schickst den Link an deinen Gegner. Der tippt so lange aufs Feld, bis alle ${TOTAL} Äppler gefunden sind.</li>
+      <li>Jeder Tipp ist ein <b>Wurf</b>. Danach versteckt er für dich – und du musst ran.</li>
+      <li>Je zwei Rätsel sind eine Runde: Wer weniger Würfe gebraucht hat, kriegt den Punkt.</li>
+    </ol>
+    <p class="muted">Tipp: Die Links öffnen sich in Safari. Bleib am besten auch beim Starten neuer Spiele in Safari, dann findest du alle Spiele in deiner Übersicht.</p>
+    </div>
+    <button class="btn accent" id="back">Alles klar</button>`);
+  $("#back").onclick = renderHome;
+}
+
+// ---------- Verstecken ----------
+function startPlace(match) {
+  cur = { mode: "place", board: FLEET.map(() => null), sel: 0, dir: 0, match };
+  renderPlace();
+}
+function renderPlace(msg, cls) {
+  const occ = occupancy(cur.board);
+  const opp = cur.match.opp;
+  const allPlaced = cur.board.every(Boolean);
+  show(`
+    <div class="eyebrow">Verstecken</div>
+    <h2>Äppler aufstellen</h2>
+    <p class="muted" style="margin-top:0">${opp ? `Jetzt muss <b>${esc(opp)}</b> suchen. ` : ""}Reihe auswählen, dann aufs Feld tippen. Tipp auf eine Reihe im Feld hebt sie wieder auf.</p>
+    <div class="fleet">${FLEET.map((f, i) => `<button class="frow ${cur.sel === i ? "sel" : ""} ${cur.board[i] ? "done" : ""}" data-i="${i}">${fleetIcons(f.len)}<span class="nm">${f.name}</span></button>`).join("")}</div>
+    ${boardHtml((x, y) => { const i = occ[`${x},${y}`]; return i === undefined ? {} : { cls: i === cur.sel ? "ship sel" : "ship", html: GLASS }; })}
+    <div class="toast ${cls || ""}" id="toast">${esc(msg || "")}</div>
+    <div class="btnrow">
+      <button class="btn sec" id="rot">${cur.dir ? "Senkrecht" : "Waagrecht"}</button>
+      <button class="btn sec" id="rand">Zufall</button>
+      <button class="btn sec" id="clr">Leeren</button>
+    </div>
+    <button class="btn accent" id="done" ${allPlaced ? "" : "disabled"}>Fertig – Link verschicken</button>`);
+
+  app.querySelectorAll(".frow").forEach(b => b.onclick = () => { cur.sel = +b.dataset.i; renderPlace(); });
+  $("#rot").onclick = () => {
+    cur.dir ^= 1;
+    const i = cur.sel, p = i != null && cur.board[i];
+    if (p) { // bereits platzierte Reihe direkt drehen
+      const np = { ...p, d: cur.dir };
+      if (fits(cur.board, i, np)) cur.board[i] = np; else return renderPlace("Zum Drehe is do kaa Platz.", "bad");
+    }
+    renderPlace();
+  };
+  $("#rand").onclick = () => { cur.board = randomBoard(); cur.sel = null; renderPlace("Zufällig verteilt – passt so?"); };
+  $("#clr").onclick = () => { cur.board = FLEET.map(() => null); cur.sel = 0; renderPlace(); };
+  $("#done").onclick = finishPlace;
+  onCells((x, y) => {
+    const hitIdx = occ[`${x},${y}`];
+    if (hitIdx !== undefined && hitIdx !== cur.sel) { // Reihe aufheben
+      cur.board[hitIdx] = null; cur.sel = hitIdx; cur.dir = 0; return renderPlace();
+    }
+    if (cur.sel == null) return renderPlace("Erst e Reihe auswähle!", "bad");
+    const p = { x, y, d: cur.dir };
+    if (!fits(cur.board, cur.sel, p)) { renderPlace("Da passt des net hin – Äppler dürfe sich net berühre!", "bad"); return shake(); }
+    cur.board[cur.sel] = p;
+    const next = cur.board.findIndex(b => !b);
+    cur.sel = next === -1 ? null : next;
+    renderPlace(next === -1 ? "Alle Äppler stehe. Prost!" : "");
+  });
+}
+
+function finishPlace() {
+  const m = cur.match;
+  const payload = { v: 1, m: m.id, k: rid(), s: myName(), o: m.opp || null, h: m.h || [], b: boardStr(cur.board) };
+  const link = baseUrl() + "#g=" + enc(payload);
+  const rec = { id: m.id, opp: m.opp || null, h: payload.h, status: "waiting", link, answered: m.answered || null };
+  saveMatch(rec);
+  renderShare(link, rec);
+}
+
+// ---------- Teilen ----------
+function shareText(link, m) {
+  const last = (m.h || [])[(m.h || []).length - 1];
+  let t = "Ei gude! ";
+  if (last && same(last.v, myName())) t += `Dein Rätsel hab ich in ${last.n} Würfen geknackt. Jetzt bist du dran: `;
+  t += `${myName()} hat dir 4 Reihen Äppler versteckt 🍏 Wie viele Würfe brauchst du?\n${link}`;
+  return t;
+}
+function renderShare(link, m) {
+  const text = shareText(link, m);
+  show(`
+    <div class="eyebrow">Versteckt</div>
+    <h2>Deine Äppler stehen.</h2>
+      <p class="muted">Schick den Link an ${m.opp ? `<b>${esc(m.opp)}</b>` : "deinen Gegner"}. Sobald er fertig ist, kriegst du einen Link zurück.</p>
+    <button class="btn wa" id="wa">Per WhatsApp schicken</button>
+    ${navigator.share ? '<button class="btn" id="sh">Teilen …</button>' : ""}
+    <button class="btn sec" id="cp">Link kopieren</button>
+    <div class="toast" id="toast"></div>
+    ${historyHtml(m.h || [], myName(), m.opp || "?")}
+    <button class="btn sec" id="home2">Zur Übersicht</button>`);
+  $("#wa").onclick = () => { location.href = "https://wa.me/?text=" + encodeURIComponent(text); };
+  if (navigator.share) $("#sh").onclick = () => navigator.share({ text }).catch(() => {});
+  $("#cp").onclick = async () => {
+    try { await navigator.clipboard.writeText(text); toast("Kopiert! Jetzt einfügen und abschicken."); }
+    catch { prompt("Link kopieren:", link); }
+  };
+  $("#home2").onclick = () => { history.replaceState(null, "", baseUrl()); renderHome(); };
+}
+
+// ---------- Rätsel lösen ----------
+function openLink(code) {
+  let p;
+  try { p = dec(code); cur = { board: parseBoard(p.b) }; }
+  catch { return show(`<div class="card"><h2>Hoppla</h2><p>Der Link is kaputt – vielleicht nicht vollständig kopiert?</p></div><button class="btn" id="b">Zur Übersicht</button>`), $("#b").onclick = () => { history.replaceState(null, "", baseUrl()); renderHome(); }; }
+  if (!myName()) return renderName(() => openLink(code));
+
+  if (same(p.s, myName())) { // eigener Link
+    const m = matches()[p.m] || { id: p.m, opp: p.o, h: p.h };
+    return renderShare(location.href, m);
+  }
+  const prev = matches()[p.m];
+  const rec = { id: p.m, opp: p.s, h: p.h, puzzle: p.k };
+  if (!(prev && prev.answered === p.k)) { rec.status = "solving"; rec.link = location.href; }
+  saveMatch(rec);
+
+  cur = { mode: "solve", p, board: cur.board, occ: occupancy(cur.board), shots: store.get("av_s_" + p.k, []), match: matches()[p.m] };
+  if (cur.shots.filter(s => cur.occ[s] !== undefined).length === TOTAL) return renderResult();
+  renderSolve();
+}
+
+function isSunk(i) { return cellsOf(cur.board[i], FLEET[i].len).every(([x, y]) => cur.shots.includes(`${x},${y}`)); }
+
+function renderSolve(msg, cls, last) {
+  const { p, occ, shots } = cur;
+  const hits = shots.filter(s => occ[s] !== undefined).length;
+  const lastRes = p.h[p.h.length - 1];
+  const news = !shots.length && lastRes && same(lastRes.s, myName())
+    ? `<div class="card banner"><b>${esc(lastRes.v)}</b> hat dein Rätsel in <b>${lastRes.n} Würfen</b> gelöst. Kannst du das toppen?</div>` : "";
+  show(`
+    ${news}
+    <div class="eyebrow">Rätsel von ${esc(p.s)}</div>
+    <div class="stats">
+      <div class="readout"><div class="eyebrow">Würfe</div><b class="on">${shots.length}</b></div>
+      <div class="readout"><div class="eyebrow">Gefunden</div><b>${hits}<span style="color:var(--grey)">/${TOTAL}</span></b></div>
+    </div>
+    ${boardHtml((x, y) => {
+      const k = `${x},${y}`;
+      if (!shots.includes(k)) return {};
+      const i = occ[k], l = k === last ? " last pop" : "";
+      if (i === undefined) return { cls: "miss" + (k === last ? " last" : "") };
+      return { cls: (isSunk(i) ? "sunk" : "hit") + l, html: GLASS };
+    })}
+    <div class="toast ${cls || ""}" id="toast">${esc(msg || "Tipp aufs Feld und such die Äppler!")}</div>
+    <div class="fleet">${FLEET.map((f, i) => `<div class="frow ${isSunk(i) ? "done" : ""}">${fleetIcons(f.len)}<span class="nm">${f.name}</span></div>`).join("")}</div>`);
+
+  onCells((x, y) => {
+    const k = `${x},${y}`;
+    if (cur.shots.includes(k)) return;
+    cur.shots.push(k);
+    store.set("av_s_" + cur.p.k, cur.shots);
+    const i = cur.occ[k];
+    let m, c;
+    if (i === undefined) { m = pick(SAY.miss); c = "miss"; }
+    else if (isSunk(i)) { m = pick(SAY.sunk).replace("{n}", FLEET[i].name); c = "hit"; navigator.vibrate?.(60); }
+    else { m = pick(SAY.hit); c = "hit"; navigator.vibrate?.(25); }
+    renderSolve(m, c, k);
+    if (cur.shots.filter(s => cur.occ[s] !== undefined).length === TOTAL) {
+      app.querySelectorAll(".cell").forEach(b => b.disabled = true);
+      setTimeout(renderResult, 1100);
+    }
+  });
+}
+
+function renderResult() {
+  const { p } = cur;
+  const n = cur.shots.length;
+  const h = [...p.h, { s: p.s, v: myName(), n }];
+  const m = matches()[p.m];
+  const answered = m && m.answered === p.k;
+  if (!answered) saveMatch({ id: p.m, h, status: "solving" }); // eigenes Ergebnis gleich in der Übersicht zeigen
+  show(`
+    <div class="eyebrow">Geschafft – Ebbelwoi für alle</div>
+    <div class="card">
+      <div class="big">${n}</div>
+      <div class="muted">Würfe für ${esc(p.s)}s Rätsel</div>
+      <p class="rating">${rating(n)}</p>
+    </div>
+    ${answered
+      ? `<button class="btn" id="again">Antwort nochmal teilen</button>`
+      : `<button class="btn accent" id="rev">Revanche! Jetzt versteckst du für ${esc(p.s)}</button>`}
+    ${historyHtml(h, myName(), p.s)}
+    <button class="btn sec" id="home2">Zur Übersicht</button>`);
+  if (answered) $("#again").onclick = () => renderShare(m.link, m);
+  else $("#rev").onclick = () => startPlace({ id: p.m, opp: p.s, h, answered: p.k });
+  $("#home2").onclick = () => { history.replaceState(null, "", baseUrl()); renderHome(); };
+}
+
+// ---------- Start ----------
+function route() {
+  const m = location.hash.match(/^#g=(.+)$/);
+  if (m) openLink(m[1]); else renderHome();
+}
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
